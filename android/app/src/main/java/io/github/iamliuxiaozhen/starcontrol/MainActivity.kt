@@ -142,7 +142,7 @@ class MainActivity : AppCompatActivity() {
         binding.buttonScan.text = getString(R.string.action_scanning)
         scanJob = lifecycleScope.launch {
             val servers = try {
-                DiscoveryClient.discover()
+                DiscoveryClient.discover(this@MainActivity)
             } catch (e: Exception) {
                 Snackbar.make(
                     binding.root,

@@ -1,5 +1,7 @@
 package io.github.iamliuxiaozhen.starcontrol.net
 
+import android.content.Context
+import android.net.wifi.WifiManager
 import io.github.iamliuxiaozhen.starcontrol.protocol.DiscoveredServer
 import io.github.iamliuxiaozhen.starcontrol.protocol.Protocol
 import io.github.iamliuxiaozhen.starcontrol.protocol.ProtocolException
@@ -21,8 +23,32 @@ object DiscoveryClient {
     private const val TIMEOUT_MS = 1_500
     private const val READ_TIMEOUT_MS = 400
 
-    /** Sends probes to every broadcast address and collects replies for [TIMEOUT_MS]. */
-    suspend fun discover(): List<DiscoveredServer> = withContext(Dispatchers.IO) {
+    /**
+     * Sends probes to every broadcast address and collects replies for [TIMEOUT_MS].
+     *
+     * [context] is used only to hold a Wi-Fi multicast lock: without it many devices silently
+     * drop the broadcast packets that carry the replies.
+     */
+    suspend fun discover(context: Context? = null): List<DiscoveredServer> = withContext(Dispatchers.IO) {
+        val lock = context?.let(::acquireMulticastLock)
+        try {
+            discoverLocked()
+        } finally {
+            try { lock?.release() } catch (_: Exception) { /* lock already gone */ }
+        }
+    }
+
+    private fun acquireMulticastLock(context: Context): WifiManager.MulticastLock? = try {
+        val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        wifi?.createMulticastLock("starcontrol-discovery")?.apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun discoverLocked(): List<DiscoveredServer> {
         val payload = (Protocol.DISCOVERY_PROBE + "\n").toByteArray(Charsets.UTF_8)
         val targets = broadcastTargets()
         val found = LinkedHashMap<String, DiscoveredServer>()
@@ -61,7 +87,7 @@ object DiscoveryClient {
             }
         }
 
-        found.values.sortedBy { it.name }
+        return found.values.sortedBy { it.name }
     }
 
     private fun broadcastTargets(): List<InetAddress> {
