@@ -95,9 +95,32 @@ namespace StarControl.Gta
         {
             if (!_running) return;
 
+            // A script exception would take the whole script down; the phone must never be able
+            // to cause that, and neither should an unexpected game state.
+            try
+            {
+                TickOnce();
+            }
+            catch (Exception ex)
+            {
+                Log("tick failed: " + ex);
+            }
+        }
+
+        private void TickOnce()
+        {
+            var paused = Game.IsPaused;
             var player = Game.Player;
-            var alive = player != null && player.IsAlive;
-            var live = player?.WantedLevel ?? 0;
+            var alive = !paused && player != null && player.IsAlive;
+            var live = paused ? 0 : player?.WantedLevel ?? 0;
+
+            if (paused)
+            {
+                // On a menu / loading screen the game does not tick, so the phone should not
+                // claim the player is live. Requests queued meanwhile are kept.
+                _controller.ReportGamePaused();
+                return;
+            }
 
             var target = _controller.Apply(live, gameRunning: true, playerAlive: alive);
             if (target.HasValue && player != null)

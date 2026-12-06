@@ -83,6 +83,8 @@ namespace StarControl.Core.Tests
         [Fact]
         public void SetLevelMovesTheController()
         {
+            // The level is reported back only once the game is actually ticking.
+            _controller.Apply(0, true, true);
             var map = Map(Send("{\"id\":3,\"cmd\":\"set_level\",\"level\":4}"));
             Assert.Equal(true, map["ok"]);
             var state = (Dictionary<string, object?>)map["state"]!;

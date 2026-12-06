@@ -137,6 +137,22 @@ namespace StarControl.Core.Tests
         }
 
         [Fact]
+        public void ReportGamePausedKeepsTheLastLevelAndPendingRequest()
+        {
+            var controller = Controller();
+            controller.Apply(3, true, true);
+            controller.SetLevel(5);
+            controller.ReportGamePaused();
+
+            var snapshot = controller.Snapshot();
+            Assert.False(snapshot.GameRunning);
+            Assert.False(snapshot.PlayerAlive);
+            Assert.Equal(3, snapshot.WantedLevel);
+            // Resuming applies the request that was queued while paused.
+            Assert.Equal(5, controller.Apply(3, true, true));
+        }
+
+        [Fact]
         public void ReportGameInactiveDropsPendingLevel()
         {
             var controller = Controller();

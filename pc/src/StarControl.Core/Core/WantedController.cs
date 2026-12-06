@@ -157,9 +157,20 @@ namespace StarControl.Core.Core
         }
 
         /// <summary>
-        /// Reports that the game is no longer being ticked (e.g. script paused / game closed),
-        /// so the phone stops showing stale "live" values.
+        /// Reports that the game is temporarily not ticking (pause menu, loading screen).
+        /// The last known wanted level and any pending request are kept, so leaving the menu
+        /// resumes exactly where the player left off.
         /// </summary>
+        public void ReportGamePaused()
+        {
+            lock (_gate)
+            {
+                _gameRunning = false;
+                _playerAlive = false;
+            }
+        }
+
+        /// <summary>Reports that the script is shutting down; discards pending requests.</summary>
         public void ReportGameInactive()
         {
             lock (_gate)
@@ -176,7 +187,9 @@ namespace StarControl.Core.Core
         /// </summary>
         private int DisplayLevelLocked()
         {
-            if (_pendingLevel.HasValue) return _pendingLevel.Value;
+            // While the game is paused or gone, a queued request has not reached the game yet,
+            // so reporting it would show a star count the player cannot see on screen.
+            if (_gameRunning && _pendingLevel.HasValue) return _pendingLevel.Value;
             if (_mode == ControlMode.Locked) return _lockedLevel;
             return _liveWantedLevel;
         }
