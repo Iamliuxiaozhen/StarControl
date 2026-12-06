@@ -83,6 +83,15 @@ namespace StarControl.Core.Tests
         }
 
         [Fact]
+        public void NeverModeReportsZeroBeforeTheNextGameTick()
+        {
+            var controller = Controller();
+            controller.Apply(4, true, true);
+            controller.SetMode(ControlMode.Never, null);
+            Assert.Equal(0, controller.Snapshot().WantedLevel);
+        }
+
+        [Fact]
         public void NeverModeRejectsSetLevel()
         {
             var controller = Controller();

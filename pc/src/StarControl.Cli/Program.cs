@@ -7,10 +7,15 @@ namespace StarControl.Cli
 {
     /// <summary>
     /// Console host used for testing the server without GTA V running.
-    /// The wanted level is simulated and logged instead of being written to a game.
+    ///
+    /// The wanted level is simulated: a background thread ticks at the same rate the game
+    /// script would (every 100 ms) and applies whatever <see cref="WantedController"/> asks
+    /// for, so the phone sees exactly the behaviour it would see in the game.
     /// </summary>
     internal static class Program
     {
+        private static bool _simulate = true;
+
         private static int Main(string[] args)
         {
             var options = new ServerOptions();
@@ -29,8 +34,12 @@ namespace StarControl.Cli
                     case "--token" when i + 1 < args.Length:
                         options.Token = args[++i];
                         break;
+                    case "--no-simulate":
+                        _simulate = false;
+                        break;
                     case "--help":
-                        Console.WriteLine("usage: StarControl.Cli [--port N] [--name NAME] [--token SECRET]");
+                        Console.WriteLine("usage: StarControl.Cli [--port N] [--name NAME] [--token SECRET] [--no-simulate]");
+                        Console.WriteLine("  --no-simulate   do not fake a running game (gameRunning stays false)");
                         return 0;
                     default:
                         Console.Error.WriteLine("unknown argument: " + args[i]);
@@ -48,9 +57,43 @@ namespace StarControl.Cli
                 e.Cancel = true;
                 quitting.Set();
             };
-            quitting.Wait();
+
+            if (_simulate)
+            {
+                RunSimulatedGame(controller, quitting);
+            }
+            else
+            {
+                quitting.Wait();
+            }
 
             return 0;
+        }
+
+        /// <summary>Pretends to be GTA V: ticks the controller and plays back the result.</summary>
+        private static void RunSimulatedGame(WantedController controller, ManualResetEventSlim quitting)
+        {
+            var live = 0;
+            var timer = new Timer(_ =>
+            {
+                try
+                {
+                    var target = controller.Apply(live, gameRunning: true, playerAlive: true);
+                    if (target.HasValue)
+                    {
+                        Console.WriteLine($"  [sim] wanted level -> {target.Value}");
+                        live = target.Value;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("  [sim] tick failed: " + ex.Message);
+                }
+            }, null, TimeSpan.Zero, TimeSpan.FromMilliseconds(100));
+
+            quitting.Wait();
+            timer.Dispose();
+            controller.ReportGameInactive();
         }
     }
 }

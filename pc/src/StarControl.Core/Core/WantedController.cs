@@ -189,6 +189,7 @@ namespace StarControl.Core.Core
         {
             // While the game is paused or gone, a queued request has not reached the game yet,
             // so reporting it would show a star count the player cannot see on screen.
+            if (_mode == ControlMode.Never) return 0;
             if (_gameRunning && _pendingLevel.HasValue) return _pendingLevel.Value;
             if (_mode == ControlMode.Locked) return _lockedLevel;
             return _liveWantedLevel;
