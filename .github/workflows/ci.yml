@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pc:
+    name: PC (.NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore
+        run: dotnet restore pc/StarControl.sln
+      - name: Build
+        run: dotnet build pc/StarControl.sln -c Release --no-restore
+      - name: Test
+        run: dotnet test pc/StarControl.sln -c Release --no-build
+
+  android:
+    name: Android (Kotlin)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --console=plain
+      - name: Lint
+        run: ./gradlew lintDebug --console=plain
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starcontrol-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
