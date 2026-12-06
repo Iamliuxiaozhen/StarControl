@@ -25,13 +25,14 @@ namespace StarControl.Gta
     /// </summary>
     public sealed class StarControlScript : Script
     {
-        private const string ConfigFileName = "StarControl.ini";
-
         private readonly WantedController _controller = new WantedController();
         private readonly ServerOptions _serverOptions;
         private readonly ScriptSettings _settings;
 
         private readonly HashSet<Keys> _keysHeldLastFrame = new HashSet<Keys>();
+
+        /// <summary>Hotkeys resolved once at start-up; editing the INI takes effect on restart.</summary>
+        private readonly Dictionary<string, Keys> _hotkeys = new Dictionary<string, Keys>(StringComparer.Ordinal);
 
         private StarControlServer? _server;
         private bool _running;
@@ -49,7 +50,8 @@ namespace StarControl.Gta
                 Token = _settings.GetValue("Server", "Token", string.Empty),
             };
 
-            Interval = _settings.GetValue("General", "TickInterval", 10);
+            Interval = Math.Max(1, _settings.GetValue("General", "TickInterval", 10));
+            LoadHotkeys();
 
             try
             {
@@ -68,9 +70,14 @@ namespace StarControl.Gta
             _running = true;
         }
 
-        private static ScriptSettings LoadSettings()
+        /// <summary>
+        /// Reads the INI that ScriptHookVDotNet places next to the script
+        /// (<c>scripts\StarControl.ini</c>), writing every default back so the file is
+        /// self-documenting on first run.
+        /// </summary>
+        private ScriptSettings LoadSettings()
         {
-            var settings = ScriptSettings.Load(ConfigFileName);
+            var settings = Settings;
             // Persist a template on first run so users can discover the options.
             settings.SetValue("General", "TickInterval", settings.GetValue("General", "TickInterval", 10));
             settings.SetValue("Server", "Name", settings.GetValue("Server", "Name", Environment.MachineName));
@@ -89,6 +96,28 @@ namespace StarControl.Gta
             settings.SetValue("Hotkeys", "CycleMaxLevel", settings.GetValue("Hotkeys", "CycleMaxLevel", Keys.NumPad4.ToString()));
             settings.Save();
             return settings;
+        }
+
+        private void LoadHotkeys()
+        {
+            _hotkeys["Increase"] = ReadKey("Increase", Keys.Add);
+            _hotkeys["Decrease"] = ReadKey("Decrease", Keys.Subtract);
+            _hotkeys["Max"] = ReadKey("Max", Keys.NumPad5);
+            _hotkeys["Clear"] = ReadKey("Clear", Keys.Multiply);
+            _hotkeys["ToggleLock"] = ReadKey("ToggleLock", Keys.NumPad1);
+            _hotkeys["ToggleMaxMode"] = ReadKey("ToggleMaxMode", Keys.NumPad2);
+            _hotkeys["ToggleNever"] = ReadKey("ToggleNever", Keys.NumPad3);
+            _hotkeys["CycleMaxLevel"] = ReadKey("CycleMaxLevel", Keys.NumPad4);
+        }
+
+        private Keys ReadKey(string name, Keys fallback)
+        {
+            var raw = _settings.GetValue("Hotkeys", name, fallback.ToString());
+            if (Enum.TryParse(raw, ignoreCase: true, out Keys parsed) && parsed != Keys.None)
+                return parsed;
+
+            Log("hotkey '" + name + "' is not a valid key name ('" + raw + "'); using " + fallback);
+            return fallback;
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -195,7 +224,7 @@ namespace StarControl.Gta
 
         private bool WasJustPressed(HashSet<Keys> pressedNow, string settingName, Keys fallback)
         {
-            var key = GetKey(settingName, fallback);
+            var key = _hotkeys.TryGetValue(settingName, out var configured) ? configured : fallback;
             return pressedNow.Contains(key) && !_keysHeldLastFrame.Contains(key);
         }
 
@@ -223,12 +252,6 @@ namespace StarControl.Gta
             {
                 ShowInline(ex.Message);
             }
-        }
-
-        private Keys GetKey(string name, Keys fallback)
-        {
-            var raw = _settings.GetValue("Hotkeys", name, fallback.ToString());
-            return Enum.TryParse(raw, ignoreCase: true, out Keys parsed) ? parsed : fallback;
         }
 
         private static void ShowInline(string message)
