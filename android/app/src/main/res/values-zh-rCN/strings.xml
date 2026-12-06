@@ -22,6 +22,7 @@
     <string name="mode_never">永不通缉</string>
     <string name="mode_never_desc">每帧把通缉等级强制清零。</string>
     <string name="mode_section">模式</string>
+    <string name="mode_normal">游戏自己控制</string>
 
     <string name="action_connect">连接</string>
     <string name="action_disconnect">断开</string>

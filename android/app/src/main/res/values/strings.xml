@@ -22,6 +22,7 @@
     <string name="mode_never">Never wanted</string>
     <string name="mode_never_desc">Forces the wanted level to zero every frame.</string>
     <string name="mode_section">Modes</string>
+    <string name="mode_normal">GTA controlled</string>
 
     <string name="action_connect">Connect</string>
     <string name="action_disconnect">Disconnect</string>

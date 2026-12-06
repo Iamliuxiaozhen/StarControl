@@ -291,7 +291,7 @@ class MainActivity : AppCompatActivity() {
         ControlMode.LOCKED -> getString(R.string.mode_locked)
         ControlMode.MAX -> getString(R.string.mode_max)
         ControlMode.NEVER -> getString(R.string.mode_never)
-        ControlMode.NORMAL -> getString(R.string.mode_section)
+        ControlMode.NORMAL -> getString(R.string.mode_normal)
     }
 
     private fun formatNumber(value: Int): String = String.format(Locale.getDefault(), "%d", value)
