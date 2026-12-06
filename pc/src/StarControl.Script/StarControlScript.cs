@@ -34,7 +34,6 @@ namespace StarControl.Gta
         private readonly HashSet<Keys> _keysHeldLastFrame = new HashSet<Keys>();
 
         private StarControlServer? _server;
-        private int _lastAppliedLevel = -1;
         private bool _running;
 
         public StarControlScript()
@@ -104,11 +103,6 @@ namespace StarControl.Gta
             if (target.HasValue && player != null)
             {
                 player.WantedLevel = target.Value;
-                _lastAppliedLevel = target.Value;
-            }
-            else
-            {
-                _lastAppliedLevel = live;
             }
 
             HandleHotkeys(live);
