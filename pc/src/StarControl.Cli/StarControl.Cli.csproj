@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>StarControl.Cli</RootNamespace>
+    <AssemblyName>StarControl.Cli</AssemblyName>
+    <Description>Console host for StarControl — runs the control server without GTA V (for testing).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StarControl.Core\StarControl.Core.csproj" />
+  </ItemGroup>
+
+</Project>
