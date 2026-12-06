@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>StarControl.Core</RootNamespace>
+    <AssemblyName>StarControl.Core</AssemblyName>
+    <Description>Transport-agnostic core for StarControl: JSON, protocol and wanted-level state machine.</Description>
+  </PropertyGroup>
+
+</Project>
