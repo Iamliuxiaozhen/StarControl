@@ -58,13 +58,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun buildLevelSelector() {
-        val margin = resources.getDimensionPixelSize(R.dimen.level_button_gap)
         for (level in 0..ControlState.MAX_WANTED_LEVEL) {
             val button = com.google.android.material.button.MaterialButton(
                 this,
                 null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle,
             ).apply {
+                id = View.generateViewId()
                 text = formatNumber(level)
                 isAllCaps = false
                 minWidth = 0
@@ -72,11 +72,16 @@ class MainActivity : AppCompatActivity() {
                     0,
                     android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
                     1f,
-                ).apply { marginEnd = margin }
+                ).apply { marginEnd = resources.getDimensionPixelSize(R.dimen.level_button_gap) }
                 setOnClickListener { onLevelChosen(level) }
             }
             levelButtons += button
             binding.levelSelector.addView(button)
+        }
+        binding.levelSelector.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || suppressCallbacks) return@addOnButtonCheckedListener
+            val level = levelButtons.indexOfFirst { it.id == checkedId }
+            if (level >= 0) onLevelChosen(level)
         }
     }
 
