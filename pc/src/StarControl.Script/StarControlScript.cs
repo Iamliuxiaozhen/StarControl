@@ -1,0 +1,243 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Keys = System.Windows.Forms.Keys;
+using GTA;
+using GTA.UI;
+using StarControl.Core.Core;
+using StarControl.Core.Protocol;
+using StarControl.Core.Server;
+
+namespace StarControl.Gta
+{
+    /// <summary>
+    /// ScriptHookVDotNet entry point.
+    ///
+    /// Responsibilities:
+    ///   * own the <see cref="WantedController"/> and the <see cref="StarControlServer"/>;
+    ///   * once per tick, read GTA's live wanted level, let the controller decide what it
+    ///     should be, and write the result back;
+    ///   * provide in-game hotkeys so the player can control the same features with the
+    ///     keyboard, mirroring what the phone app does.
+    ///
+    /// Everything protocol-related lives in StarControl.Core so it can be unit tested
+    /// without a running copy of GTA V.
+    /// </summary>
+    public sealed class StarControlScript : Script
+    {
+        private const string ConfigFileName = "StarControl.ini";
+
+        private readonly WantedController _controller = new WantedController();
+        private readonly ServerOptions _serverOptions;
+        private readonly ScriptSettings _settings;
+
+        private readonly HashSet<Keys> _keysHeldLastFrame = new HashSet<Keys>();
+
+        private StarControlServer? _server;
+        private int _lastAppliedLevel = -1;
+        private bool _running;
+
+        public StarControlScript()
+        {
+            _settings = LoadSettings();
+
+            _serverOptions = new ServerOptions
+            {
+                Name = _settings.GetValue("Server", "Name", Environment.MachineName),
+                Port = _settings.GetValue("Server", "Port", ServerOptions.DefaultControlPort),
+                DiscoveryPort = _settings.GetValue("Server", "DiscoveryPort", ServerOptions.DefaultDiscoveryPort),
+                DiscoveryEnabled = _settings.GetValue("Server", "Discovery", true),
+                Token = _settings.GetValue("Server", "Token", string.Empty),
+            };
+
+            Interval = _settings.GetValue("General", "TickInterval", 10);
+
+            try
+            {
+                _server = new StarControlServer(_controller, _serverOptions, Log);
+                _server.Start();
+                Notification.Show("~g~StarControl~w~ is running. Phone port " + _server.BoundPort + ".");
+            }
+            catch (Exception ex)
+            {
+                Log("failed to start server: " + ex);
+                Notification.Show("~r~StarControl~w~ could not start: " + ex.Message);
+            }
+
+            Tick += OnTick;
+            Aborted += OnAborted;
+            _running = true;
+        }
+
+        private static ScriptSettings LoadSettings()
+        {
+            var settings = ScriptSettings.Load(ConfigFileName);
+            // Persist a template on first run so users can discover the options.
+            settings.SetValue("General", "TickInterval", settings.GetValue("General", "TickInterval", 10));
+            settings.SetValue("Server", "Name", settings.GetValue("Server", "Name", Environment.MachineName));
+            settings.SetValue("Server", "Port", settings.GetValue("Server", "Port", ServerOptions.DefaultControlPort));
+            settings.SetValue("Server", "DiscoveryPort", settings.GetValue("Server", "DiscoveryPort", ServerOptions.DefaultDiscoveryPort));
+            settings.SetValue("Server", "Discovery", settings.GetValue("Server", "Discovery", true));
+            settings.SetValue("Server", "Token", settings.GetValue("Server", "Token", string.Empty));
+
+            settings.SetValue("Hotkeys", "Increase", settings.GetValue("Hotkeys", "Increase", Keys.Add.ToString()));
+            settings.SetValue("Hotkeys", "Decrease", settings.GetValue("Hotkeys", "Decrease", Keys.Subtract.ToString()));
+            settings.SetValue("Hotkeys", "Max", settings.GetValue("Hotkeys", "Max", Keys.NumPad5.ToString()));
+            settings.SetValue("Hotkeys", "Clear", settings.GetValue("Hotkeys", "Clear", Keys.Multiply.ToString()));
+            settings.SetValue("Hotkeys", "ToggleLock", settings.GetValue("Hotkeys", "ToggleLock", Keys.NumPad1.ToString()));
+            settings.SetValue("Hotkeys", "ToggleMaxMode", settings.GetValue("Hotkeys", "ToggleMaxMode", Keys.NumPad2.ToString()));
+            settings.SetValue("Hotkeys", "ToggleNever", settings.GetValue("Hotkeys", "ToggleNever", Keys.NumPad3.ToString()));
+            settings.SetValue("Hotkeys", "CycleMaxLevel", settings.GetValue("Hotkeys", "CycleMaxLevel", Keys.NumPad4.ToString()));
+            settings.Save();
+            return settings;
+        }
+
+        private void OnTick(object sender, EventArgs e)
+        {
+            if (!_running) return;
+
+            var player = Game.Player;
+            var alive = player != null && player.IsAlive;
+            var live = player?.WantedLevel ?? 0;
+
+            var target = _controller.Apply(live, gameRunning: true, playerAlive: alive);
+            if (target.HasValue && player != null)
+            {
+                player.WantedLevel = target.Value;
+                _lastAppliedLevel = target.Value;
+            }
+            else
+            {
+                _lastAppliedLevel = live;
+            }
+
+            HandleHotkeys(live);
+        }
+
+        /// <summary>
+        /// Polls the configured hotkeys. GTA reports a key as "pressed" for the whole time it is
+        /// held, so edges are derived by diffing against the previous frame.
+        /// </summary>
+        private void HandleHotkeys(int live)
+        {
+            var pressed = CollectPressedKeys();
+
+            if (WasJustPressed(pressed, "Increase", Keys.Add))
+                TrySetLevel(Math.Min(live + 1, ControlState.MaxWantedLevel));
+            if (WasJustPressed(pressed, "Decrease", Keys.Subtract))
+                TrySetLevel(Math.Max(live - 1, 0));
+            if (WasJustPressed(pressed, "Max", Keys.NumPad5))
+                TrySetLevel(ControlState.MaxWantedLevel);
+            if (WasJustPressed(pressed, "Clear", Keys.Multiply))
+                TrySetLevel(0);
+
+            if (WasJustPressed(pressed, "ToggleLock", Keys.NumPad1))
+            {
+                if (_controller.Mode == ControlMode.Locked)
+                    SetMode(ControlMode.Normal, null, "Locked mode off");
+                else
+                    SetMode(ControlMode.Locked, live, "Locked at " + live + " star(s)");
+            }
+
+            if (WasJustPressed(pressed, "ToggleMaxMode", Keys.NumPad2))
+            {
+                if (_controller.Mode == ControlMode.Max)
+                    SetMode(ControlMode.Normal, null, "Max mode off");
+                else
+                    SetMode(ControlMode.Max, _controller.MaxLevel, "Max mode at " + _controller.MaxLevel + " star(s)");
+            }
+
+            if (WasJustPressed(pressed, "ToggleNever", Keys.NumPad3))
+            {
+                if (_controller.Mode == ControlMode.Never)
+                    SetMode(ControlMode.Normal, null, "Never wanted off");
+                else
+                    SetMode(ControlMode.Never, null, "Never wanted on");
+            }
+
+            if (WasJustPressed(pressed, "CycleMaxLevel", Keys.NumPad4))
+            {
+                var next = (_controller.MaxLevel + 1) % (ControlState.MaxWantedLevel + 1);
+                _controller.SetMode(ControlMode.Max, next);
+                ShowInline("Max wanted level set to " + next);
+            }
+
+            _keysHeldLastFrame.Clear();
+            foreach (var key in pressed) _keysHeldLastFrame.Add(key);
+        }
+
+        private static HashSet<Keys> CollectPressedKeys()
+        {
+            var pressed = new HashSet<Keys>();
+            foreach (Keys key in Enum.GetValues(typeof(Keys)))
+            {
+                if (Game.IsKeyPressed(key)) pressed.Add(key);
+            }
+            return pressed;
+        }
+
+        private bool WasJustPressed(HashSet<Keys> pressedNow, string settingName, Keys fallback)
+        {
+            var key = GetKey(settingName, fallback);
+            return pressedNow.Contains(key) && !_keysHeldLastFrame.Contains(key);
+        }
+
+        private void TrySetLevel(int level)
+        {
+            try
+            {
+                var effective = _controller.SetLevel(level);
+                ShowInline("Wanted level set to " + effective);
+            }
+            catch (ProtocolException ex)
+            {
+                ShowInline(ex.Message);
+            }
+        }
+
+        private void SetMode(ControlMode mode, int? level, string message)
+        {
+            try
+            {
+                _controller.SetMode(mode, level);
+                ShowInline(message);
+            }
+            catch (ProtocolException ex)
+            {
+                ShowInline(ex.Message);
+            }
+        }
+
+        private Keys GetKey(string name, Keys fallback)
+        {
+            var raw = _settings.GetValue("Hotkeys", name, fallback.ToString());
+            return Enum.TryParse(raw, ignoreCase: true, out Keys parsed) ? parsed : fallback;
+        }
+
+        private static void ShowInline(string message)
+        {
+            Screen.ShowSubtitle("~g~StarControl~w~: " + message, 2000);
+        }
+
+        private void OnAborted(object sender, EventArgs e)
+        {
+            _running = false;
+            _controller.ReportGameInactive();
+            _server?.Dispose();
+            _server = null;
+        }
+
+        private static void Log(string message)
+        {
+            try
+            {
+                var line = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " " + message;
+                System.IO.File.AppendAllText("StarControl.log", line + Environment.NewLine);
+            }
+            catch
+            {
+                // Logging must never take the game down.
+            }
+        }
+    }
+}

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>StarControl.Script</RootNamespace>
+    <AssemblyName>StarControl</AssemblyName>
+    <Description>ScriptHookVDotNet 3 script: bridges the GTA V wanted level to the StarControl server.</Description>
+    <!-- net48 requires reference assemblies; the NuGet package is the portable way to get them. -->
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ScriptHookVDotNet's KeyDown/ScriptSettings API surface uses WinForms types. -->
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="ScriptHookVDotNet3" Version="3.6.0" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StarControl.Core\StarControl.Core.csproj" />
+  </ItemGroup>
+
+</Project>
