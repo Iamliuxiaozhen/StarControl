@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StarControl</string>
+
+    <string name="status_connecting">正在连接 %1$s…</string>
+    <string name="status_connected">已连接 · %1$s</string>
+    <string name="status_disconnected">未连接</string>
+    <string name="status_game_running">GTA V 运行中</string>
+    <string name="status_game_stopped">游戏未接入</string>
+    <string name="status_player_alive">玩家存活</string>
+    <string name="status_player_dead">玩家已倒地</string>
+    <string name="status_never_active">「永不通缉」已开启，等级被固定在 0</string>
+
+    <string name="current_level">当前等级</string>
+    <string name="no_stars">无星级</string>
+    <string name="target_level">目标等级</string>
+
+    <string name="mode_locked">锁定通缉等级</string>
+    <string name="mode_locked_desc">把通缉等级钉在你选择的星级上。</string>
+    <string name="mode_max">最大通缉等级</string>
+    <string name="mode_max_desc">限制星级上限，警察无法再往上加。</string>
+    <string name="mode_never">永不通缉</string>
+    <string name="mode_never_desc">每帧把通缉等级强制清零。</string>
+    <string name="mode_section">模式</string>
+
+    <string name="action_connect">连接</string>
+    <string name="action_disconnect">断开</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_scan">搜索电脑</string>
+    <string name="action_scanning">搜索中…</string>
+
+    <string name="server_title">电脑连接</string>
+    <string name="server_host">IP 地址</string>
+    <string name="server_port">端口</string>
+    <string name="server_token">访问口令（可选）</string>
+    <plurals name="stars_format">
+        <item quantity="other">%1$d 星</item>
+    </plurals>
+
+    <string name="discovered_entry">%1$s · %2$s:%3$d</string>
+    <string name="server_discovered">本网络内找到的电脑</string>
+    <string name="server_none_found">没有找到电脑。请确认游戏和 StarControl 脚本正在运行。</string>
+    <string name="server_hint">手机和电脑需要连接同一个 Wi-Fi。</string>
+    <string name="server_invalid_port">端口需在 1–65535 之间</string>
+
+    <string name="error_generic">出错了：%1$s</string>
+    <string name="error_not_connected">尚未连接电脑</string>
+    <string name="error_scan_failed">搜索网络失败：%1$s</string>
+</resources>

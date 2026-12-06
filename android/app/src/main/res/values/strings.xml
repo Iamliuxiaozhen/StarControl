@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StarControl</string>
+
+    <string name="status_connecting">Connecting to %1$s…</string>
+    <string name="status_connected">Connected · %1$s</string>
+    <string name="status_disconnected">Not connected</string>
+    <string name="status_game_running">GTA V running</string>
+    <string name="status_game_stopped">Game not attached</string>
+    <string name="status_player_alive">Player alive</string>
+    <string name="status_player_dead">Player down</string>
+    <string name="status_never_active">Never-wanted is active — the level stays at 0</string>
+
+    <string name="current_level">Current level</string>
+    <string name="no_stars">No stars</string>
+    <string name="target_level">Target level</string>
+
+    <string name="mode_locked">Lock wanted level</string>
+    <string name="mode_locked_desc">Keeps the stars pinned at the chosen level.</string>
+    <string name="mode_max">Max wanted level</string>
+    <string name="mode_max_desc">Caps the stars; police can raise it no further.</string>
+    <string name="mode_never">Never wanted</string>
+    <string name="mode_never_desc">Forces the wanted level to zero every frame.</string>
+    <string name="mode_section">Modes</string>
+
+    <string name="action_connect">Connect</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_scan">Scan network</string>
+    <string name="action_scanning">Scanning…</string>
+
+    <string name="server_title">PC connection</string>
+    <string name="server_host">IP address</string>
+    <string name="server_port">Port</string>
+    <string name="server_token">Access token (optional)</string>
+    <plurals name="stars_format">
+        <item quantity="one">%1$d star</item>
+        <item quantity="other">%1$d stars</item>
+    </plurals>
+
+    <string name="discovered_entry">%1$s · %2$s:%3$d</string>
+    <string name="server_discovered">PCs found on this network</string>
+    <string name="server_none_found">No PC found. Make sure the game and the StarControl script are running.</string>
+    <string name="server_hint">The PC and the phone must be on the same Wi-Fi network.</string>
+    <string name="server_invalid_port">Port must be 1–65535</string>
+
+    <string name="error_generic">Something went wrong: %1$s</string>
+    <string name="error_not_connected">Not connected to a PC</string>
+    <string name="error_scan_failed">Network scan failed: %1$s</string>
+</resources>

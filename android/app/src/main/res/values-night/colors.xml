@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sc_primary">#FFB4AB</color>
+    <color name="sc_on_primary">#690005</color>
+    <color name="sc_primary_container">#93000A</color>
+    <color name="sc_on_primary_container">#FFDAD6</color>
+    <color name="sc_secondary">#E7BDB7</color>
+    <color name="sc_surface">#201A1A</color>
+    <color name="sc_on_surface">#F1DFDD</color>
+    <color name="sc_surface_container">#3A2A28</color>
+    <color name="sc_error">#FFB4AB</color>
+</resources>

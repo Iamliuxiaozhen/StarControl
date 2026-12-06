@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.StarControl" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/sc_primary</item>
+        <item name="colorOnPrimary">@color/sc_on_primary</item>
+        <item name="colorPrimaryContainer">@color/sc_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/sc_on_primary_container</item>
+        <item name="colorSecondary">@color/sc_secondary</item>
+        <item name="colorSurface">@color/sc_surface</item>
+        <item name="colorOnSurface">@color/sc_on_surface</item>
+        <item name="colorSurfaceContainer">@color/sc_surface_container</item>
+        <item name="colorError">@color/sc_error</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="star_size">28dp</dimen>
+    <dimen name="star_gap">12dp</dimen>
+    <dimen name="level_button_gap">6dp</dimen>
+</resources>
