@@ -20,6 +20,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.io.BufferedReader
 import java.io.BufferedWriter
@@ -82,7 +84,8 @@ class StarControlClient(private val scope: CoroutineScope) {
         this.port = port
         this.token = token
         running = true
-        sessionJob = scope.launch { connectionLoop(normalizedHost, port) }
+        // Every socket call in the loop is blocking; keep it off the main thread.
+        sessionJob = scope.launch(Dispatchers.IO) { connectionLoop(normalizedHost, port) }
     }
 
     /** Stops the connection loop and closes the socket. */
@@ -207,13 +210,20 @@ class StarControlClient(private val scope: CoroutineScope) {
 
         try {
             val payload = Protocol.encodeRequest(id, command, level, mode, token)
-            writeMutex.withLock {
-                val w = writer ?: throw IOException("not connected")
-                w.write(payload)
-                w.write("\n")
-                w.flush()
+            withContext(Dispatchers.IO) {
+                writeMutex.withLock {
+                    val w = writer ?: throw IOException("not connected")
+                    w.write(payload)
+                    w.write("\n")
+                    w.flush()
+                }
             }
-            return withTimeout(REQUEST_TIMEOUT_MS) { deferred.await() }
+            return try {
+                withTimeout(REQUEST_TIMEOUT_MS) { deferred.await() }
+            } catch (e: TimeoutCancellationException) {
+                // Report it as an ordinary I/O failure; the caller decides what to show.
+                throw IOException("the PC did not answer in time", e)
+            }
         } catch (e: IOException) {
             failPending(e.message ?: "write failed")
             throw e
@@ -229,6 +239,7 @@ class StarControlClient(private val scope: CoroutineScope) {
     }
 
     private fun closeSocket() {
+        // Socket.close() unblocks a pending read; it does not block itself.
         try { writer?.close() } catch (_: IOException) { }
         try { socket?.close() } catch (_: IOException) { }
         writer = null
