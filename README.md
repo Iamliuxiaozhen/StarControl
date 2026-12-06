@@ -55,7 +55,8 @@ StarControl/
    产物在 `pc/src/StarControl.Script/bin/Release/net48/`：把 `StarControl.dll` 和
    `StarControl.Core.dll` 一起复制到游戏的 `scripts/` 目录。
 3. 启动游戏。左下角会出现 `StarControl is running. Phone port 47821.`，
-   同时生成 `scripts/StarControl.ini`，可改端口、口令和热键。
+   同时生成 `scripts/StarControl.ini`，可改端口、口令和热键
+   （全部可用选项见 [docs/StarControl.ini.example](docs/StarControl.ini.example)）。
 
 > 只想验证网络功能、不启动游戏？运行 `dotnet run --project pc/src/StarControl.Cli`，
 > 它会用模拟状态起一个同样的服务器（见下文「无游戏测试」）。
@@ -86,6 +87,14 @@ StarControl/
 | 小键盘 `2` | 最大通缉等级开关 |
 | 小键盘 `3` | 永不通缉开关 |
 | 小键盘 `4` | 循环切换上限星级 |
+
+### 一次打包两端
+
+```bash
+./scripts/package.sh
+```
+
+产物在 `dist/`：`StarControl-pc/`（含两个 DLL 和 INI 示例）与 `StarControl.apk`。
 
 ## 无游戏测试
 

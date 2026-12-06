@@ -1,0 +1,33 @@
+; StarControl - in-game configuration
+; Lives next to the DLL as <GTA V>/scripts/StarControl.ini and is written on first run.
+; Edit it while the game is closed; changes are read at start-up.
+
+[General]
+; How often the script ticks, in frames. 10 is smooth without costing frames.
+TickInterval=10
+
+[Server]
+; Name shown in the phone app's "PCs found on this network" list.
+Name=MyGamingPC
+; TCP port the phone connects to.
+Port=47821
+; UDP port used for the automatic discovery broadcast.
+DiscoveryPort=47820
+; Set to false if you always connect by typing the IP address.
+Discovery=true
+; Optional shared secret. Leave empty for an open LAN server, or set a password and
+; type the same value in the phone app to stop other devices on the Wi-Fi controlling you.
+Token=
+
+[Hotkeys]
+; Any key name from System.Windows.Forms.Keys, e.g. Add, Subtract, Multiply, NumPad5.
+Increase=Add
+Decrease=Subtract
+Max=NumPad5
+Clear=Multiply
+; Toggle the special modes.
+ToggleLock=NumPad1
+ToggleMaxMode=NumPad2
+ToggleNever=NumPad3
+; Cycle the cap used by max mode (0 -> 5 -> 0 ...).
+CycleMaxLevel=NumPad4
