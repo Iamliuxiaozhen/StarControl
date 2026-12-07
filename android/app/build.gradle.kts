@@ -27,6 +27,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric inflates the real layouts, so it needs the merged resources.
+        unitTests.isIncludeAndroidResources = true
     }
 
     compileOptions {
@@ -45,4 +47,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.json)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }
