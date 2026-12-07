@@ -96,6 +96,27 @@ StarControl/
 
 产物在 `dist/`：`StarControl-pc/`（含两个 DLL 和 INI 示例）与 `StarControl.apk`。
 
+### 发布 APK（可选）
+
+`assembleRelease` 默认产出未签名的 `app-release-unsigned.apk`。想直接安装的话，
+在 `android/` 下创建一次密钥并写一个 `keystore.properties`：
+
+```bash
+cd android
+keytool -genkeypair -v -keystore starcontrol.jks -alias starcontrol \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+```properties
+# android/keystore.properties（已被 .gitignore 忽略，不要提交）
+storeFile=starcontrol.jks
+storePassword=你的口令
+keyAlias=starcontrol
+keyPassword=你的口令
+```
+
+之后 `./gradlew assembleRelease` 就会生成可安装的 `app-release.apk`。
+
 ## 无游戏测试
 
 ```bash
