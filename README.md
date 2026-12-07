@@ -115,7 +115,7 @@ printf '{"id":1,"cmd":"set_mode","mode":"never"}\n' | nc 127.0.0.1 47821
 # 电脑端：单元测试 + 真实 socket 集成测试
 cd pc && dotnet test
 
-# 手机端：协议与交互逻辑的 JVM 单元测试
+# 手机端：协议、交互逻辑、客户端重连，以及在 JVM 上真实跑 Activity 的 UI 测试
 cd android && ./gradlew testDebugUnitTest
 
 # 手机端：静态检查
@@ -124,6 +124,16 @@ cd android && ./gradlew lintDebug
 
 电脑端的 `StarControl.Core` 不引用 ScriptHookVDotNet，因此可以在 Linux/macOS 上编译和测试；
 只有 `StarControl.Script` 需要 .NET Framework 4.8（Windows）。
+
+手机端的 UI 测试用 [Robolectric](https://robolectric.org/) 在 JVM 上加载真实的 Material 3 布局，
+并连到一个假电脑（`FakePc`，走真实协议），所以不需要模拟器或真机。
+首次运行会从 Maven 下载 Robolectric 的 Android 运行时 jar（约 145 MB）；
+网络受限时可以设置镜像：
+
+```bash
+./gradlew testDebugUnitTest \
+  -Drobolectric.dependency.repo.url=https://repo.huaweicloud.com/repository/maven
+```
 
 ## 安全说明
 
