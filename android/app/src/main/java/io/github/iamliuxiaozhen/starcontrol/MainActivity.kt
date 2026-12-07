@@ -190,11 +190,11 @@ class MainActivity : AppCompatActivity() {
                 launch { viewModel.busy.collect { binding.buttonConnect.isEnabled = !it } }
                 launch {
                     viewModel.events.collect { event ->
-                        val text = when (event) {
-                            is UiEvent.Message -> event.text
-                            is UiEvent.ServerError -> getString(R.string.error_generic, event.text)
-                        }
-                        Snackbar.make(binding.root, text, Snackbar.LENGTH_LONG).show()
+                        Snackbar.make(
+                            binding.root,
+                            getString(R.string.error_generic, event.text),
+                            Snackbar.LENGTH_LONG,
+                        ).show()
                     }
                 }
             }

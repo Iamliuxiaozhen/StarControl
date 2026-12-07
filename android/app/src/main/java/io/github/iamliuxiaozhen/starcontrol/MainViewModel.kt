@@ -17,11 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
-/** One-shot message for a snackbar. */
-sealed interface UiEvent {
-    data class Message(val text: String) : UiEvent
-    data class ServerError(val text: String) : UiEvent
-}
+/** One-shot message for a snackbar; always a problem the user should know about. */
+data class UiEvent(val text: String)
 
 /**
  * Single source of truth for the control screen: owns the TCP client, remembers the last
@@ -50,7 +47,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            client.errors.collect { _events.send(UiEvent.ServerError(it)) }
+            client.errors.collect { _events.send(UiEvent(it)) }
         }
         // Reconnect automatically to the server used last time.
         val saved = _settings.value
@@ -114,7 +111,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _events.send(UiEvent.ServerError(humanMessage(e)))
+                _events.send(UiEvent(humanMessage(e)))
             } finally {
                 _busy.value = false
             }

@@ -25,8 +25,6 @@ data class ControlState(
     val playerAlive: Boolean,
     val timestampSeconds: Long,
 ) {
-    val isNeverMode: Boolean get() = mode == ControlMode.NEVER
-
     companion object {
         const val MAX_WANTED_LEVEL = 5
 
