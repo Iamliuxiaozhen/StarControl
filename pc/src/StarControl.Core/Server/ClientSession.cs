@@ -195,7 +195,7 @@ namespace StarControl.Core.Server
                     case Commands.SetLevel:
                         if (!request.Level.HasValue)
                             throw new ProtocolException(ErrorCodes.BadRequest, "set_level requires 'level'");
-                        _controller.SetLevel(request.Level.Value);
+                        _controller.SetLevel(request.Level.Value, fromNetwork: true);
                         await SendAsync(Responses.Ok(request.Id, _controller.Snapshot()), cancellationToken).ConfigureAwait(false);
                         return;
 
@@ -204,7 +204,7 @@ namespace StarControl.Core.Server
                             throw new ProtocolException(ErrorCodes.InvalidMode, "mode must be one of: normal, locked, max, never");
                         if ((mode == ControlMode.Locked || mode == ControlMode.Max) && !request.Level.HasValue)
                             throw new ProtocolException(ErrorCodes.BadRequest, "set_mode '" + request.Mode + "' requires 'level'");
-                        _controller.SetMode(mode, request.Level);
+                        _controller.SetMode(mode, request.Level, fromNetwork: true);
                         await SendAsync(Responses.Ok(request.Id, _controller.Snapshot()), cancellationToken).ConfigureAwait(false);
                         return;
 

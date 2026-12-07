@@ -51,7 +51,13 @@ namespace StarControl.Core.Core
         /// <see cref="ControlMode.Locked"/> (target) and <see cref="ControlMode.Max"/> (cap);
         /// when omitted the previously stored value is kept.
         /// </summary>
-        public void SetMode(ControlMode mode, int? level)
+        /// <param name="mode">Mode to switch to.</param>
+        /// <param name="level">Target level for <c>locked</c> / cap for <c>max</c>.</param>
+        /// <param name="fromNetwork">
+        /// True when the change came from the phone. Only those queue a HUD notice; a local
+        /// hotkey reports itself, and announcing it twice would show two subtitles.
+        /// </param>
+        public void SetMode(ControlMode mode, int? level, bool fromNetwork = false)
         {
             if (level.HasValue && !ControlState.IsValidLevel(level.Value))
                 throw new ProtocolException(ErrorCodes.InvalidLevel, "level must be 0..5");
@@ -71,7 +77,7 @@ namespace StarControl.Core.Core
                 }
                 _mode = mode;
                 _pendingLevel = null;
-                _pendingRemoteNotice = DescribeModeChangeLocked();
+                if (fromNetwork) _pendingRemoteNotice = DescribeModeChangeLocked();
             }
         }
 
@@ -79,7 +85,7 @@ namespace StarControl.Core.Core
         /// Applies a <c>set_level</c> request. Returns the level the game should be moved to
         /// (after clamping to the active mode) and records it as a pending tick write.
         /// </summary>
-        public int SetLevel(int level)
+        public int SetLevel(int level, bool fromNetwork = false)
         {
             if (!ControlState.IsValidLevel(level))
                 throw new ProtocolException(ErrorCodes.InvalidLevel, "level must be 0..5");
@@ -101,7 +107,7 @@ namespace StarControl.Core.Core
 
                 if (_mode == ControlMode.Max && level > _maxLevel) level = _maxLevel;
                 _pendingLevel = level;
-                _pendingRemoteNotice = "wanted level set to " + level;
+                if (fromNetwork) _pendingRemoteNotice = "wanted level set to " + level;
                 return level;
             }
         }

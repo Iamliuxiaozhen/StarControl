@@ -176,20 +176,20 @@ namespace StarControl.Core.Tests
             var controller = Controller();
             Assert.Null(controller.ConsumeRemoteNotice());
 
-            controller.SetLevel(4);
+            controller.SetLevel(4, fromNetwork: true);
             Assert.Equal("wanted level set to 4", controller.ConsumeRemoteNotice());
             Assert.Null(controller.ConsumeRemoteNotice());
 
-            controller.SetMode(ControlMode.Locked, 2);
+            controller.SetMode(ControlMode.Locked, 2, fromNetwork: true);
             Assert.Equal("locked at 2 star(s)", controller.ConsumeRemoteNotice());
 
-            controller.SetMode(ControlMode.Max, 3);
+            controller.SetMode(ControlMode.Max, 3, fromNetwork: true);
             Assert.Equal("max wanted level 3 star(s)", controller.ConsumeRemoteNotice());
 
-            controller.SetMode(ControlMode.Never, null);
+            controller.SetMode(ControlMode.Never, null, fromNetwork: true);
             Assert.Equal("never wanted on", controller.ConsumeRemoteNotice());
 
-            controller.SetMode(ControlMode.Normal, null);
+            controller.SetMode(ControlMode.Normal, null, fromNetwork: true);
             Assert.Equal("modes off, GTA controls the stars", controller.ConsumeRemoteNotice());
         }
 
@@ -200,7 +200,18 @@ namespace StarControl.Core.Tests
             controller.SetMode(ControlMode.Never, null);
             controller.ConsumeRemoteNotice();
 
-            Assert.Throws<ProtocolException>(() => controller.SetLevel(3));
+            Assert.Throws<ProtocolException>(() => controller.SetLevel(3, fromNetwork: true));
+            Assert.Null(controller.ConsumeRemoteNotice());
+        }
+
+        [Fact]
+        public void LocalChangesDoNotQueueAHudNotice()
+        {
+            var controller = Controller();
+            controller.SetLevel(4);
+            controller.SetMode(ControlMode.Locked, 2);
+            controller.SetMode(ControlMode.Never, null);
+
             Assert.Null(controller.ConsumeRemoteNotice());
         }
 
