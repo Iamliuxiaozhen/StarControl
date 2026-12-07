@@ -50,7 +50,11 @@ class RemoteException(val code: String, message: String) : IOException(message)
  * applies unsolicited `state` pushes, and reconnects with exponential backoff until stopped.
  * All public mutators must be called from a coroutine (they are suspend functions).
  */
-class StarControlClient(private val scope: CoroutineScope) {
+class StarControlClient(
+    private val scope: CoroutineScope,
+    /** Overridable so tests do not have to wait 20 s to observe a keep-alive. */
+    private val keepAliveIntervalMs: Long = DEFAULT_KEEP_ALIVE_INTERVAL_MS,
+) {
 
     private val _status = MutableStateFlow<ConnectionStatus>(ConnectionStatus.Disconnected)
     val status: StateFlow<ConnectionStatus> = _status.asStateFlow()
@@ -136,7 +140,12 @@ class StarControlClient(private val scope: CoroutineScope) {
                     val reader = launch(Dispatchers.IO) { readLoop() }
                     try {
                         request(Protocol.Commands.SUBSCRIBE)
-                        reader.join()
+                        val keepAlive = launch { keepAliveLoop() }
+                        try {
+                            reader.join()
+                        } finally {
+                            keepAlive.cancel()
+                        }
                     } finally {
                         reader.cancel()
                     }
@@ -157,6 +166,23 @@ class StarControlClient(private val scope: CoroutineScope) {
             if (!running) break
             delay(backoffMs)
             backoffMs = (backoffMs * 2).coerceAtMost(MAX_BACKOFF_MS)
+        }
+    }
+
+    /**
+     * The PC drops connections that stay silent for 90 seconds, and a connected phone only
+     * sends something when the user touches it. Pinging well inside that window keeps an idle
+     * session alive without the user noticing a reconnect.
+     */
+    private suspend fun keepAliveLoop() {
+        while (true) {
+            delay(keepAliveIntervalMs)
+            try {
+                request(Protocol.Commands.PING)
+            } catch (e: IOException) {
+                // The read loop sees the broken socket and triggers the reconnect.
+                return
+            }
         }
     }
 
@@ -250,5 +276,10 @@ class StarControlClient(private val scope: CoroutineScope) {
         const val CONNECT_TIMEOUT_MS = 4_000
         const val REQUEST_TIMEOUT_MS = 4_000L
         const val MAX_BACKOFF_MS = 5_000L
+        /**
+         * Well inside the PC's 90 s idle timeout: an idle connected phone would otherwise be
+         * dropped and have to reconnect every minute and a half.
+         */
+        const val DEFAULT_KEEP_ALIVE_INTERVAL_MS = 20_000L
     }
 }

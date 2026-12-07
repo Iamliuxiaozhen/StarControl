@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -26,11 +27,13 @@ class StarControlClientTest {
     private lateinit var pc: FakePc
     private lateinit var client: StarControlClient
 
+    private val KEEP_ALIVE_PROBE_MS = 5_000L
+
     @Before
     fun setUp() {
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         pc = FakePc().start()
-        client = StarControlClient(scope)
+        client = StarControlClient(scope, keepAliveIntervalMs = 200L)
     }
 
     @After
@@ -117,6 +120,19 @@ class StarControlClientTest {
         withTimeout(5_000) { client.state.first { it?.wantedLevel == 1 } }
         assertTrue(pc.requests.isNotEmpty())
         assertTrue(pc.requests.all { it.optString("token") == "hunter2" })
+    }
+
+    @Test
+    fun idleSessionsStayAliveByPinging() = runBlocking {
+        client.connect("127.0.0.1", pc.port, "")
+        withTimeout(5_000) { client.state.first { it != null } }
+
+        // A successful ping response keeps the fake PC's "last seen" fresh; here we simply
+        // assert the client sends one without any user interaction.
+        withTimeout(KEEP_ALIVE_PROBE_MS) {
+            while (pc.requests.none { it.optString("cmd") == Protocol.Commands.PING }) delay(50)
+        }
+        assertTrue(client.isConnected)
     }
 
     @Test
