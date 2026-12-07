@@ -20,9 +20,13 @@ cp "$root/docs/StarControl.ini.example" "$dist/StarControl-pc/StarControl.ini"
 echo "==> building Android APK (Release)"
 (cd "$root/android" && ./gradlew assembleRelease --console=plain)
 
-apk="$(find "$root/android/app/build/outputs/apk/release" -name '*.apk' | head -n 1)"
-if [ -n "$apk" ]; then
-  cp "$apk" "$dist/StarControl.apk"
+release_dir="$root/android/app/build/outputs/apk/release"
+# Prefer the signed APK; fall back to the unsigned one (installable only after signing).
+if [ -f "$release_dir/app-release.apk" ]; then
+  cp "$release_dir/app-release.apk" "$dist/StarControl.apk"
+elif [ -f "$release_dir/app-release-unsigned.apk" ]; then
+  cp "$release_dir/app-release-unsigned.apk" "$dist/StarControl-unsigned.apk"
+  echo "note: no keystore.properties found, so the APK is unsigned (see README, 发布 APK)" >&2
 else
   echo "no release APK produced; did assembleRelease run?" >&2
   exit 1

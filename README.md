@@ -101,7 +101,8 @@ StarControl/
 ./scripts/package.sh
 ```
 
-产物在 `dist/`：`StarControl-pc/`（含两个 DLL 和 INI 示例）与 `StarControl.apk`。
+产物在 `dist/`：`StarControl-pc/`（含两个 DLL 和 INI 示例）与 APK。
+如果配置了签名，APK 叫 `StarControl.apk`；否则是 `StarControl-unsigned.apk`（需自行签名后安装）。
 
 ### 发布 APK（可选）
 
