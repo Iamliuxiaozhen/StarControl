@@ -14,6 +14,11 @@
 游戏里也能直接操作：电脑端脚本提供了一整套热键（`+` / `-` / `*` / 小键盘 1–5），
 手机和键盘改的是同一份状态，两端实时同步。
 
+<p align="center">
+  <img src="docs/images/android-connected.png" width="300" alt="手机端：锁定在 3 星" />
+  <img src="docs/images/android-connected-dark.png" width="300" alt="手机端深色主题" />
+</p>
+
 ```
 StarControl/
 ├── android/            # 手机端：Kotlin，Material 3，手写 TCP/UDP 客户端
