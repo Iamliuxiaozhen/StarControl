@@ -23,6 +23,9 @@ namespace StarControl.Core.Core
         /// <summary>One-shot explicit level request from <c>set_level</c>.</summary>
         private int? _pendingLevel;
 
+        /// <summary>Description of the last request that came in over the network, if unread.</summary>
+        private string? _pendingRemoteNotice;
+
         private int _liveWantedLevel;
         private bool _gameRunning;
         private bool _playerAlive;
@@ -68,6 +71,7 @@ namespace StarControl.Core.Core
                 }
                 _mode = mode;
                 _pendingLevel = null;
+                _pendingRemoteNotice = DescribeModeChangeLocked();
             }
         }
 
@@ -97,7 +101,37 @@ namespace StarControl.Core.Core
 
                 if (_mode == ControlMode.Max && level > _maxLevel) level = _maxLevel;
                 _pendingLevel = level;
+                _pendingRemoteNotice = "wanted level set to " + level;
                 return level;
+            }
+        }
+
+        /// <summary>
+        /// Returns and clears the description of the most recent remote change, so the game
+        /// script can show the player what the phone just did. Null when nothing is pending.
+        /// </summary>
+        public string? ConsumeRemoteNotice()
+        {
+            lock (_gate)
+            {
+                var notice = _pendingRemoteNotice;
+                _pendingRemoteNotice = null;
+                return notice;
+            }
+        }
+
+        private string DescribeModeChangeLocked()
+        {
+            switch (_mode)
+            {
+                case ControlMode.Locked:
+                    return "locked at " + _lockedLevel + " star(s)";
+                case ControlMode.Max:
+                    return "max wanted level " + _maxLevel + " star(s)";
+                case ControlMode.Never:
+                    return "never wanted on";
+                default:
+                    return "modes off, GTA controls the stars";
             }
         }
 

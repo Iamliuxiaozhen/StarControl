@@ -171,6 +171,40 @@ namespace StarControl.Core.Tests
         }
 
         [Fact]
+        public void RemoteChangesProduceOneReadableNotice()
+        {
+            var controller = Controller();
+            Assert.Null(controller.ConsumeRemoteNotice());
+
+            controller.SetLevel(4);
+            Assert.Equal("wanted level set to 4", controller.ConsumeRemoteNotice());
+            Assert.Null(controller.ConsumeRemoteNotice());
+
+            controller.SetMode(ControlMode.Locked, 2);
+            Assert.Equal("locked at 2 star(s)", controller.ConsumeRemoteNotice());
+
+            controller.SetMode(ControlMode.Max, 3);
+            Assert.Equal("max wanted level 3 star(s)", controller.ConsumeRemoteNotice());
+
+            controller.SetMode(ControlMode.Never, null);
+            Assert.Equal("never wanted on", controller.ConsumeRemoteNotice());
+
+            controller.SetMode(ControlMode.Normal, null);
+            Assert.Equal("modes off, GTA controls the stars", controller.ConsumeRemoteNotice());
+        }
+
+        [Fact]
+        public void RejectedRequestsDoNotProduceANotice()
+        {
+            var controller = Controller();
+            controller.SetMode(ControlMode.Never, null);
+            controller.ConsumeRemoteNotice();
+
+            Assert.Throws<ProtocolException>(() => controller.SetLevel(3));
+            Assert.Null(controller.ConsumeRemoteNotice());
+        }
+
+        [Fact]
         public void ComputeTargetDoesNotConsumePendingLevel()
         {
             var controller = Controller();

@@ -160,6 +160,10 @@ namespace StarControl.Gta
                 player.WantedLevel = target.Value;
             }
 
+            // Show what the phone just did; local hotkeys announce themselves directly.
+            var notice = _controller.ConsumeRemoteNotice();
+            if (notice != null) ShowInline(notice);
+
             HandleHotkeys(live);
         }
 
