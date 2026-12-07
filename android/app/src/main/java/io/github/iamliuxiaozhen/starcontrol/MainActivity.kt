@@ -208,28 +208,29 @@ class MainActivity : AppCompatActivity() {
                 binding.textConnection.text = status.host
                 binding.toolbar.subtitle = getString(R.string.state_connected)
                 binding.buttonConnect.text = getString(R.string.action_disconnect)
-                binding.inputHost.isEnabled = false
-                binding.inputPort.isEnabled = false
-                binding.inputToken.isEnabled = false
+                setConnectionFormVisible(false)
             }
             is ConnectionStatus.Connecting -> {
                 binding.textConnection.text = getString(R.string.status_connecting, status.host)
                 binding.toolbar.subtitle = getString(R.string.state_connecting)
                 binding.buttonConnect.text = getString(R.string.action_disconnect)
-                binding.inputHost.isEnabled = false
-                binding.inputPort.isEnabled = false
-                binding.inputToken.isEnabled = false
+                setConnectionFormVisible(false)
             }
             ConnectionStatus.Disconnected -> {
                 binding.textConnection.text = getString(R.string.status_disconnected)
                 binding.toolbar.subtitle = getString(R.string.status_disconnected)
                 binding.buttonConnect.text = getString(R.string.action_connect)
-                binding.inputHost.isEnabled = true
-                binding.inputPort.isEnabled = true
-                binding.inputToken.isEnabled = true
+                setConnectionFormVisible(true)
             }
         }
         setControlsEnabled(status is ConnectionStatus.Connected)
+    }
+
+    /** The host/port/token form is only useful while disconnected. */
+    private fun setConnectionFormVisible(visible: Boolean) {
+        val state = if (visible) View.VISIBLE else View.GONE
+        binding.connectionForm.visibility = state
+        binding.textConnectionTitle.visibility = state
     }
 
     private fun setControlsEnabled(enabled: Boolean) {
