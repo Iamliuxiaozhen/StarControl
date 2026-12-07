@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** One-shot message for a snackbar; always a problem the user should know about. */
 data class UiEvent(val text: String)
@@ -34,6 +36,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _settings = MutableStateFlow(settingsStore.load())
     val settings: StateFlow<ServerSettings> = _settings.asStateFlow()
+
+    private val requestGate = Mutex()
 
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
@@ -103,17 +107,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         runRemote { client.refresh() }
     }
 
+    /**
+     * Runs one request sequence. Intents are serialised: quick successive taps must reach the
+     * PC in the order the user made them (a "turn never-wanted off, then set 2 stars" pair
+     * would otherwise race and leave the mode on).
+     */
     private fun runRemote(block: suspend () -> Unit) {
         viewModelScope.launch {
-            _busy.value = true
-            try {
-                block()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _events.send(UiEvent(humanMessage(e)))
-            } finally {
-                _busy.value = false
+            requestGate.withLock {
+                _busy.value = true
+                try {
+                    block()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    _events.send(UiEvent(humanMessage(e)))
+                } finally {
+                    _busy.value = false
+                }
             }
         }
     }
