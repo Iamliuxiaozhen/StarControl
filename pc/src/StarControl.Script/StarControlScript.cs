@@ -138,7 +138,7 @@ namespace StarControl.Gta
 
         private void TickOnce()
         {
-            var paused = Game.IsPaused;
+            var paused = Game.IsPaused || Game.IsLoading;
             var player = Game.Player;
             var alive = !paused && player != null && player.IsAlive;
             var live = paused ? 0 : player?.WantedLevel ?? 0;
