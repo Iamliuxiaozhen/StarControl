@@ -63,7 +63,7 @@ STARCONTROL_DISCOVER_V1\n
 | `get_state` | — | 只读，返回当前完整状态 |
 | `set_level` | `level`: 0–5 | 直接把通缉等级设为指定值 |
 | `set_mode` | `mode`: 见下；`level`: 可选 0–5 | 切换模式；`locked` 与 `max` 必须带 `level` |
-| `subscribe` | — | 订阅状态推送，之后电脑以 4 Hz 推送 `event: state` |
+| `subscribe` | — | 订阅状态推送，之后电脑以 2 Hz（每 500 ms）推送 `event: state` |
 | `unsubscribe` | — | 取消推送 |
 | `ping` | — | 心跳，返回 `{"id":n,"ok":true}` |
 
