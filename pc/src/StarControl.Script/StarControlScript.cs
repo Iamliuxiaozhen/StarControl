@@ -50,7 +50,10 @@ namespace StarControl.Gta
                 Token = _settings.GetValue("Server", "Token", string.Empty),
             };
 
-            Interval = Math.Max(1, _settings.GetValue("General", "TickInterval", 10));
+            // ScriptHookVDotNet's Interval is in milliseconds, 0 meaning "every frame".
+            // Enforcement has to run every frame, otherwise a wanted level the game raised
+            // between two ticks would flash on screen.
+            Interval = Math.Max(0, _settings.GetValue("General", "TickIntervalMs", 0));
             LoadHotkeys();
 
             try
@@ -79,7 +82,7 @@ namespace StarControl.Gta
         {
             var settings = Settings;
             // Persist a template on first run so users can discover the options.
-            settings.SetValue("General", "TickInterval", settings.GetValue("General", "TickInterval", 10));
+            settings.SetValue("General", "TickIntervalMs", settings.GetValue("General", "TickIntervalMs", 0));
             settings.SetValue("Server", "Name", settings.GetValue("Server", "Name", Environment.MachineName));
             settings.SetValue("Server", "Port", settings.GetValue("Server", "Port", ServerOptions.DefaultControlPort));
             settings.SetValue("Server", "DiscoveryPort", settings.GetValue("Server", "DiscoveryPort", ServerOptions.DefaultDiscoveryPort));

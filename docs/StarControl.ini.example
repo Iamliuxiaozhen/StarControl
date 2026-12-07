@@ -3,8 +3,9 @@
 ; Edit it while the game is closed; changes are read at start-up.
 
 [General]
-; How often the script ticks, in frames. 10 is smooth without costing frames.
-TickInterval=10
+; How often the script runs, in milliseconds. 0 = every frame, which is what the modes need
+; to keep the stars pinned. Raise it only if you must save CPU on a very weak machine.
+TickIntervalMs=0
 
 [Server]
 ; Name shown in the phone app's "PCs found on this network" list.
