@@ -204,8 +204,9 @@ class MainActivity : AppCompatActivity() {
     private fun renderStatus(status: ConnectionStatus) {
         when (status) {
             is ConnectionStatus.Connected -> {
-                binding.textConnection.text = getString(R.string.status_connected, status.host)
-                binding.toolbar.subtitle = getString(R.string.status_connected, status.host)
+                // The card shows which PC we are on; the app bar shows the connection state.
+                binding.textConnection.text = status.host
+                binding.toolbar.subtitle = getString(R.string.state_connected)
                 binding.buttonConnect.text = getString(R.string.action_disconnect)
                 binding.inputHost.isEnabled = false
                 binding.inputPort.isEnabled = false
@@ -213,7 +214,7 @@ class MainActivity : AppCompatActivity() {
             }
             is ConnectionStatus.Connecting -> {
                 binding.textConnection.text = getString(R.string.status_connecting, status.host)
-                binding.toolbar.subtitle = getString(R.string.status_connecting, status.host)
+                binding.toolbar.subtitle = getString(R.string.state_connecting)
                 binding.buttonConnect.text = getString(R.string.action_disconnect)
                 binding.inputHost.isEnabled = false
                 binding.inputPort.isEnabled = false

@@ -5,6 +5,8 @@
     <string name="status_connecting">正在连接 %1$s…</string>
     <string name="status_connected">已连接 · %1$s</string>
     <string name="status_disconnected">未连接</string>
+    <string name="state_connected">已连接</string>
+    <string name="state_connecting">连接中…</string>
     <string name="status_game_running">GTA V 运行中</string>
     <string name="status_game_stopped">游戏未接入</string>
     <string name="status_player_alive">玩家存活</string>
