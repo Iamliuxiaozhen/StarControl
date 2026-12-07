@@ -29,3 +29,7 @@ Thumbs.db
 
 # --- release artifacts ---
 dist/
+# Signing material must never be committed.
+android/keystore.properties
+*.jks
+*.keystore
