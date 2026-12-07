@@ -3,7 +3,6 @@
     <string name="app_name">StarControl</string>
 
     <string name="status_connecting">正在连接 %1$s…</string>
-    <string name="status_connected">已连接 · %1$s</string>
     <string name="status_disconnected">未连接</string>
     <string name="state_connected">已连接</string>
     <string name="state_connecting">连接中…</string>

@@ -3,7 +3,6 @@
     <string name="app_name">StarControl</string>
 
     <string name="status_connecting">Connecting to %1$s…</string>
-    <string name="status_connected">Connected · %1$s</string>
     <string name="status_disconnected">Not connected</string>
     <string name="state_connected">Connected</string>
     <string name="state_connecting">Connecting…</string>
